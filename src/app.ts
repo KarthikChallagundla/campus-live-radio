@@ -5,6 +5,9 @@ import morgan from "morgan";
 import { notFoundMiddleware } from "./middleware/notFound.middleware";
 import { errorMiddleware } from "./middleware/error.middleware";
 import authRoutes from "./modules/auth";
+import songRoutes from "./modules/songs";
+import radioRoutes from "./modules/radio";
+import playlistRoutes from "./modules/playlists";
 
 const app = express();
 
@@ -17,6 +20,12 @@ app.use(morgan("dev"));
 app.use(express.json());
 
 app.use("/api/auth", authRoutes);
+
+app.use("/api/songs", songRoutes);
+
+app.use("/api/radio", radioRoutes);
+
+app.use("/api/playlists", playlistRoutes);
 
 app.get("/api/health", (_, res) => {
     

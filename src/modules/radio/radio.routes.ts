@@ -16,7 +16,7 @@ router.get(
 
     authenticate,
 
-    radioController.getPlaybackState
+    radioController.getState
 
 );
 

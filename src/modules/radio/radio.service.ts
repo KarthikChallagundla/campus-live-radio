@@ -25,9 +25,83 @@ class RadioService {
 
     private playbackTimer: NodeJS.Timeout | null = null;
 
-    getState() {
+    async getState() {
 
-        return this.state;
+        if (!this.state.playlistId) {
+
+            return {
+
+                isRunning: false
+
+            };
+
+        }
+
+        const playlist = await Playlist.findById(
+
+            this.state.playlistId
+
+        ).populate("songs.songId");
+
+        if (!playlist) {
+
+            throw new ApiError(
+
+                404,
+
+                "Playlist not found"
+
+            );
+
+        }
+
+        const currentSong =
+
+            playlist.songs[
+
+                this.state.currentSongIndex
+
+            ];
+
+        return {
+
+            isRunning: true,
+
+            playlistId: playlist.id,
+
+            playlistName: playlist.name,
+
+            currentSongIndex:
+
+                this.state.currentSongIndex,
+
+            song: currentSong.songId,
+
+            startedAt:
+
+                this.state.startedAt,
+
+            paused:
+
+                this.state.paused,
+
+            pausedAt:
+
+                this.state.pausedAt
+
+        };
+
+    }
+
+    private clearPlaybackTimer() {
+
+        if (this.playbackTimer) {
+
+            clearTimeout(this.playbackTimer);
+
+            this.playbackTimer = null;
+
+        }
 
     }
 
@@ -343,6 +417,16 @@ class RadioService {
 
             ];
 
+        const duration =
+
+            (current.songId as any).duration;
+
+        this.startPlaybackTimer(
+
+            duration
+
+        );
+
         this.state.currentSong =
 
             (current.songId as any)._id.toString();
@@ -445,6 +529,8 @@ class RadioService {
 
         }
 
+        this.clearPlaybackTimer();
+
         return this.state;
 
     }
@@ -533,27 +619,27 @@ class RadioService {
 
     }
     
-    private startPlaybackTimer(
+    private startPlaybackTimer(duration: number) {
 
-        duration: number
-
-    ) {
-
-        if (this.playbackTimer) {
-
-            clearTimeout(
-
-                this.playbackTimer
-
-            );
-
-        }
+        this.clearPlaybackTimer();
 
         this.playbackTimer = setTimeout(
 
             async () => {
 
-                await this.nextSong();
+                try {
+
+                    console.log("Song Finished");
+
+                    await this.nextSong();
+
+                }
+
+                catch (error) {
+
+                    console.error(error);
+
+                }
 
             },
 

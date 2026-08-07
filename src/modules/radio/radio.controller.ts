@@ -7,27 +7,33 @@ import { asyncHandler } from "../../shared/utils/asyncHandler";
 import { ApiResponse } from "../../shared/responses/ApiResponse";
 import { AuthRequest } from "../../middleware/auth.middleware";
 
-export const getPlaybackState = asyncHandler(
+export const getState = asyncHandler(
 
-    async(
+    async (
 
-        req,
+        req: AuthRequest,
 
-        res
+        res: Response
 
-    )=>{
+    ) => {
 
-    return ApiResponse.success(
+        const state =
 
-        res,
+            await radioService.getState();
 
-        "Playback state",
+        return ApiResponse.success(
 
-        radioService.getState()
+            res,
 
-    );
+            "Radio state fetched",
 
-});
+            state
+
+        );
+
+    }
+
+);
 
 export const playSong = asyncHandler(
 
@@ -157,7 +163,7 @@ export const resumeRadio = asyncHandler(
 
         const state =
 
-            radioService.resumeRadio();
+            await radioService.resumeRadio();
 
         return ApiResponse.success(
 

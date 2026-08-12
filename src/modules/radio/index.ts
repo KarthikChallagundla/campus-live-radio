@@ -1,3 +1,3 @@
-import radioRoutes from "./radio.routes";
+import radioRoutes from "./routes/radio.routes";
 
 export default radioRoutes;

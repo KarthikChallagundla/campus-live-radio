@@ -1,12 +1,12 @@
 import { Router } from "express";
 
-import * as radioController from "./radio.controller";
+import * as radioController from "../controllers/radio.controller";
 
-import { authenticate } from "../../middleware/auth.middleware";
+import { authenticate } from "../../../middleware/auth.middleware";
 
-import { authorize } from "../../middleware/authorize.middleware";
+import { authorize } from "../../../middleware/authorize.middleware";
 
-import { ROLES } from "../../shared/constants/roles";
+import { ROLES } from "../../../shared/constants/roles";
 
 const router = Router();
 

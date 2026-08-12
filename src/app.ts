@@ -8,6 +8,8 @@ import authRoutes from "./modules/auth";
 import songRoutes from "./modules/songs";
 import radioRoutes from "./modules/radio";
 import playlistRoutes from "./modules/playlists";
+import talkingRoutes from "./modules/radio/routes/talking.routes";
+import livekitRoutes from "./modules/radio/routes/livekit.routes";
 
 const app = express();
 
@@ -26,6 +28,10 @@ app.use("/api/songs", songRoutes);
 app.use("/api/radio", radioRoutes);
 
 app.use("/api/playlists", playlistRoutes);
+
+app.use("/api/talking", talkingRoutes);
+
+app.use("/api/livekit", livekitRoutes);
 
 app.get("/api/health", (_, res) => {
     

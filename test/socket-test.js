@@ -1,71 +1,29 @@
 const { io } = require("socket.io-client");
 
-const socket = io("http://localhost:5000");
+const socket = io(
 
-socket.on("connect", () => {
+    "http://localhost:5000",
 
-    console.log("Connected");
+    {
 
-});
+        auth:{
 
-socket.on("songStarted", (data) => {
+            token:"YOUR_JWT"
 
-    console.log("Song Started Event");
+        }
 
-    console.log(data);
+    }
 
-});
+);
+
+socket.emit(
+
+    "joinSignaling"
+
+);
 
 socket.on("disconnect", () => {
 
     console.log("Disconnected");
 
 });
-
-socket.on(
-
-    "radioStarted",
-
-    data=>{
-
-        console.log(data);
-
-    }
-
-);
-
-socket.on(
-
-    "songChanged",
-
-    data => {
-
-        console.log(data);
-
-    }
-
-);
-
-socket.on(
-
-    "radioPaused",
-
-    data => {
-
-        console.log(data);
-
-    }
-
-);
-
-socket.on(
-
-    "radioResumed",
-
-    data => {
-
-        console.log(data);
-
-    }
-
-);

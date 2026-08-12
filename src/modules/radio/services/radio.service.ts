@@ -1,9 +1,10 @@
-import Song from "../songs/models/song.model";
-import { ApiError } from "../../shared/errors/ApiError";
-import { PlaybackState } from "./types/playbackState";
-import { getIO } from "../../config/socket";
-import Playlist from "../playlists/playlist.model";
-
+import Song from "../../songs/models/song.model";
+import { ApiError } from "../../../shared/errors/ApiError";
+import { PlaybackState } from "../types/playbackState";
+import socketService from "./socket.service";
+import Playlist from "../../playlists/playlist.model";
+import talkingService from "./talking.service";
+import livekitService from "../../../services/livekit/livekit.service";
 
 class RadioService {
 
@@ -27,11 +28,14 @@ class RadioService {
 
     async getState() {
 
+        // Radio not started
         if (!this.state.playlistId) {
 
             return {
 
-                isRunning: false
+                isRunning: false,
+
+                isTalking: false
 
             };
 
@@ -63,6 +67,10 @@ class RadioService {
 
             ];
 
+        const talkingState =
+
+            talkingService.getTalkingState();
+
         return {
 
             isRunning: true,
@@ -87,7 +95,33 @@ class RadioService {
 
             pausedAt:
 
-                this.state.pausedAt
+                this.state.pausedAt,
+
+            isTalking:
+
+                talkingState.isTalking,
+
+            talking:
+
+                talkingState,
+
+            livekit:
+
+                talkingState.isTalking
+
+                    ? {
+
+                        url:
+
+                            livekitService.getServerUrl(),
+
+                        room:
+
+                            "campus-radio"
+
+                    }
+
+                    : null
 
         };
 
@@ -135,21 +169,13 @@ class RadioService {
 
         this.state.pausedAt = 0;
 
-        const io = getIO();
+        socketService.songStarted({
 
-        io.emit(
+            song,
 
-            "songStarted",
+            startedAt: this.state.startedAt
 
-            {
-
-                song,
-
-                startedAt: this.state.startedAt
-
-            }
-
-        );
+        })
 
         return {
 
@@ -215,23 +241,15 @@ class RadioService {
 
     this.startPlaybackTimer(duration);
 
-    const io=getIO();
+    socketService.radioStarted({
 
-    io.emit(
+        playlist,
 
-        "radioStarted",
+        song: first.songId,
 
-        {
+        startedAt: this.state.startedAt
 
-            playlist,
-
-            song:first.songId,
-
-            startedAt:this.state.startedAt
-
-        }
-
-    );
+    })
 
     return{
 
@@ -327,23 +345,14 @@ class RadioService {
 
         this.state.pausedAt = 0;
 
-        const io = getIO();
+        socketService.songChanged({
+            song: current.songId,
 
-        io.emit(
+            index: this.state.currentSongIndex,
 
-            "songChanged",
+            startedAt: this.state.startedAt
 
-            {
-
-                song: current.songId,
-
-                index: this.state.currentSongIndex,
-
-                startedAt: this.state.startedAt
-
-            }
-
-        );
+        })
 
         return {
 
@@ -437,23 +446,15 @@ class RadioService {
 
         this.state.pausedAt = 0;
 
-        const io = getIO();
+        socketService.songChanged({
 
-        io.emit(
+            song: current.songId,
 
-            "songChanged",
+            index: this.state.currentSongIndex,
 
-            {
+            startedAt: this.state.startedAt
 
-                song: current.songId,
-
-                index: this.state.currentSongIndex,
-
-                startedAt: this.state.startedAt
-
-            }
-
-        );
+        })
 
         return {
 
@@ -503,21 +504,11 @@ class RadioService {
 
         this.state.paused = true;
 
-        const io = getIO();
+        socketService.radioPaused({
 
-        io.emit(
+            pausedAt: this.state.pausedAt
 
-            "radioPaused",
-
-            {
-
-                pausedAt:
-
-                    this.state.pausedAt
-
-            }
-
-        );
+        })
 
         if (this.playbackTimer) {
 
@@ -601,19 +592,11 @@ class RadioService {
 
         }
 
-        const io = getIO();
+        socketService.radioResumed({
 
-        io.emit(
+            startedAt: this.state.startedAt
 
-            "radioResumed",
-
-            {
-
-                startedAt: this.state.startedAt
-
-            }
-
-        );
+        })
 
         return this.state;
 
@@ -648,6 +631,7 @@ class RadioService {
         );
 
     }
+
 }
 
 export default new RadioService();
